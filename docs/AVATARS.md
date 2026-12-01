@@ -189,6 +189,73 @@ the skin: the checker now calls a control dead only if it moves nothing
 anywhere. And a head that is a bone has no size of its own to frame the
 camera by: the engine now measures the skin that follows it.
 
+## Finishing a face-fitted character
+
+There is a second way to make a tutor from a scan: fit a ready-made
+animated face (52 controls, real eyeballs, teeth and a tongue) onto the
+scan's head, cut the scan's own face out, and let the animated one show
+through the hole. Done well it gives a better mouth and eyes than the
+rigger above can, because those parts are real geometry. The tools that
+do the fitting hand back a working file, not a finished one. The first
+such delivery (December 2026) had all 52 controls correctly named and
+moving, and failed five lines of the contract: 22 MB, 77,212 triangles,
+a 4096 px texture, no bones and no skin. It also carried three whole
+copies of the scan lying over the animated face, the cut-out patch, and
+the donor figure's entire body, arms and legs sticking out of the bust.
+
+```
+node tools/avatar/finish-character.ts fitted.glb tutor.glb
+```
+
+Needs only Node and this repository's packages: no Blender, a few
+seconds. It prints what it did, line by line.
+
+1. Finds the animated parts (every mesh with controls) and, among the
+   still ones, the scan with the hole: the one that has nothing in
+   front of the eyes and mouth. Other copies and patches are dropped.
+   If every copy still has its face, it stops and says so, because the
+   animated face would be hidden. `--body NAME` chooses by hand.
+2. Cuts the donor figure down to the face: only what lies around the
+   part the controls move is kept.
+3. Tucks under the scan whatever donor skin stands out in front of the
+   scan's surface. Nothing is cut there, so no gap can open at the edge;
+   lips and lids are never touched.
+4. Makes the join agree with the scan. Near the rim of the hole the face
+   takes the scan's own normals, so both are lit alike. The skin
+   picture's unbaked black background, and a band around the edge of
+   the face, are coloured from the scan's nearest surface. If the bake
+   is darker or duller than the scan overall, its tone is brought back.
+   Normals that do not belong to their surface are worked out again.
+5. Adds the six bones, resting unturned, and one skin. Face, eyes, teeth
+   and tongue ride the head; the scan follows the head above the chin
+   and the shoulders below the neck. The eyeballs ride the head, not the
+   eye bones, because their own controls already turn them.
+6. Brings textures to 2048 px, stores opaque ones as JPEG, keeps real
+   transparency, and draws cut-out transparency with a hard edge (teeth
+   drawn as see-through glass are a common export fault).
+7. Writes one .glb with the controls stored only where they move.
+
+On that first delivery: 22 MB to 10 MB, 77,212 to 26,936 triangles, five
+failures to one. The one left is honest: the scan had been reduced to
+9,370 triangles before fitting, so the whole character is under the
+30,000 floor. The tool will not pad a file to pass a line.
+
+What it cannot do is improve the fit, and the fit is where the likeness
+is decided. On that delivery the donor face is narrower than the scan's
+and its edge shows as lighter patches at the temples; the scan's grey
+eyes became the donor's brown ones; the mouth rests slightly open. Ask
+the person doing the fitting for these, in this order: the scan kept at
+35,000 to 45,000 triangles; the hole cut along a smooth line inside the
+hairline, not along the scan's coarse triangles; the donor's eye colour
+matched to the scan; the mouth closed at rest. Everything else on the
+list above the tool now does.
+
+It is tested on a stand-in for such a file, built from flat sheets with
+known coordinates (`apps/web/test/finish-character.test.ts`): what is
+kept and dropped, the cut, the tuck, the bones and weights, a control's
+movement unchanged to the number, the pictures, and the three ways it
+refuses a file with the reason. No Blender needed, so it runs in CI.
+
 ## The first real tutor: Adaugo
 
 Adaugo is the sixth tutor and the first with a character of her own
