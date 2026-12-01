@@ -14,6 +14,10 @@ export interface Persona {
   systemStyle: string;
   color?: string;
   accent?: string;
+  /** A rigged glTF character (ARKit sliders), served from the web app, when the artist has made one. */
+  model?: string;
+  /** Pack ids this tutor's manner suits best. Any tutor can still teach any subject. */
+  suits?: string[];
 }
 
 export interface CurriculumProblem {
@@ -119,7 +123,13 @@ export function skillTitle(skillId: string): string {
       for (const s of loadPack(packId).skills) skillTitleCache.set(s.id, s.title);
     }
   }
-  return skillTitleCache.get(skillId) ?? skillId;
+  const known = skillTitleCache.get(skillId);
+  if (known) return known;
+  // An id the packs don't know still has to read as words, never as
+  // "math-ms.integers.add-sub" in front of a learner: drop the pack prefix,
+  // break the segments apart, and capitalize.
+  const words = skillId.split(".").slice(1).join(" ").replace(/-/g, " ").trim() || skillId;
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 /**
@@ -133,6 +143,17 @@ export interface ProfileForPrompt {
   strugglingWith: string[];
   interests: string[];
   preferences: string[];
+  /** Pack ids the learner chose for themselves. */
+  subjects?: string[];
+}
+
+/** A chosen subject as words, never as an id. */
+function subjectTitle(packId: string): string | null {
+  try {
+    return loadPack(packId).title;
+  } catch {
+    return null;
+  }
 }
 
 /** The Dingba Brain, rendered for the tutor. Empty lists say nothing. */
@@ -140,6 +161,8 @@ function profileBlock(studentName: string, p: ProfileForPrompt | null): string {
   if (!p) return "";
   const lines: string[] = [];
   if (p.goals.length) lines.push(`Their goals: ${p.goals.join("; ")}.`);
+  const chosen = (p.subjects ?? []).map(subjectTitle).filter((t): t is string => Boolean(t));
+  if (chosen.length) lines.push(`Subjects they chose to work on: ${chosen.join("; ")}.`);
   if (p.strengths.length) lines.push(`Going well: ${p.strengths.join("; ")}.`);
   if (p.strugglingWith.length) lines.push(`Currently finding hard: ${p.strugglingWith.join("; ")}.`);
   if (p.interests.length) lines.push(`Interests (use these for analogies and examples): ${p.interests.join("; ")}.`);
@@ -205,10 +228,16 @@ export function buildSystemPrompt(opts: {
   warmupSkills?: string[];
   routine?: RoutineForPrompt | null;
   language?: string;
+  /** The student's own name for this tutor. The persona keeps its soul; the name is theirs. */
+  tutorName?: string | null;
 }): string {
   const { persona, pack, studentName, memoryLines } = opts;
+  const renamed =
+    opts.tutorName && opts.tutorName !== persona.name
+      ? `\n${studentName} gave you your name themselves: you are called ${opts.tutorName}. Always introduce yourself and refer to yourself as ${opts.tutorName}; never use the name ${persona.name}. If asked, you're still honest that you are an AI tutor.`
+      : ``;
   return [
-    persona.systemStyle,
+    persona.systemStyle + renamed,
     ``,
     `You are ${studentName}'s personal tutor for "${pack.title}". This is a live one-on-one session.`,
     ``,
