@@ -1,6 +1,7 @@
 import {
   betterPlan,
   mergeProfile,
+  replaceProfileLists,
   mintReferralCode,
   scheduleAttempt,
   type AccountExport,
@@ -131,6 +132,12 @@ export class MemoryStore implements Store {
 
   async updateProfile(studentId: string, patch: Partial<LearnerProfile>) {
     this.learnerProfiles.set(studentId, mergeProfile(this.learnerProfiles.get(studentId) ?? null, patch));
+  }
+
+  async setProfileLists(studentId: string, lists: Partial<LearnerProfile>) {
+    const next = replaceProfileLists(this.learnerProfiles.get(studentId) ?? null, lists);
+    this.learnerProfiles.set(studentId, next);
+    return next;
   }
 
   async getCareContact(studentId: string) {

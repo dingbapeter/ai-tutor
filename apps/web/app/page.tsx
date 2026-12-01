@@ -52,7 +52,9 @@ export default function HomePage() {
   // One of many voices per visit. First paint is deterministic so hydration
   // never mismatches; the shuffle lands right after mount.
   const [pick, setPick] = useState(0);
-  useEffect(() => setPick(Math.floor(Math.random() * HEADLINES.length)), []);
+  useEffect(() => {
+    setPick(Math.floor(Math.random() * HEADLINES.length));
+  }, []);
   const line = HEADLINES[pick];
   const { t } = useLang();
 

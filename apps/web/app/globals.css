@@ -1009,3 +1009,49 @@ textarea.inp { resize: vertical; min-height: 76px; font-family: inherit; }
   .pilot-report .cc-stat { break-inside: avoid; }
   .pilot-report h3 { break-after: avoid; }
 }
+
+/* ---- The account page: the learner's own sections ---- */
+.acct-section { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.acct-section h3, .acct-settings { margin: 0 0 8px; font-size: 16.5px; }
+.acct-settings { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
+.acct-dim { color: var(--text-dim); font-size: 13.5px; }
+.acct-ok { color: var(--ok); font-size: 13.5px; margin: 0 0 8px; }
+.acct-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.acct-row h3 { margin: 0; }
+.acct-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.acct-stats div { background: var(--surface-2); border-radius: 12px; padding: 10px 8px; text-align: center; }
+.acct-stats b { display: block; font-size: 20px; }
+.acct-stats span { font-size: 12px; color: var(--text-dim); }
+.acct-weeks { margin-bottom: 14px; }
+.acct-bars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; align-items: end; margin-top: 4px; }
+.acct-bars div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 72px; }
+.acct-bars span { font-size: 11.5px; font-weight: 700; min-height: 14px; }
+.acct-bars i { display: block; width: 70%; max-width: 34px; border-radius: 6px 6px 2px 2px; background: var(--brand); }
+.acct-bars small { font-size: 10.5px; color: var(--text-dim); margin-top: 3px; white-space: nowrap; }
+.acct-subject { margin-top: 12px; }
+.acct-track { background: var(--surface-2); border-radius: 6px; height: 12px; margin: 4px 0; overflow: hidden; }
+.acct-track.thin { height: 8px; }
+.acct-track div { height: 100%; border-radius: 6px; background: var(--brand); transition: width .4s; }
+.acct-next { display: inline-block; margin-top: 6px; }
+.acct-due { margin-inline-start: 6px; font-size: 11px; font-weight: 700; color: var(--brand-strong); background: var(--brand-soft); border-radius: 999px; padding: 1px 8px; }
+.acct-link { border: none; background: none; color: var(--brand); cursor: pointer; font-family: inherit; font-size: 13.5px; padding: 4px 0; }
+.acct-chips { list-style: none; display: flex; gap: 6px; flex-wrap: wrap; padding: 0; margin: 0 0 10px; }
+.acct-chips li, .acct-chips.plain span { font-size: 13.5px; background: var(--brand-soft); color: var(--brand-strong); border-radius: 999px; padding: 4px 6px 4px 12px; display: inline-flex; align-items: center; gap: 4px; }
+.acct-chips.plain span { padding: 2px 10px; background: var(--surface-2); color: var(--text); }
+.acct-chips li button, .acct-x { border: none; background: none; color: inherit; cursor: pointer; font-size: 18px; line-height: 1; min-width: 28px; min-height: 28px; border-radius: 999px; font-family: inherit; }
+.acct-x { color: var(--text-dim); min-width: 40px; min-height: 40px; }
+.acct-subjects { display: flex; gap: 8px; flex-wrap: wrap; }
+.acct-subjects .pill { width: auto; padding: 8px 14px; font-size: 14px; }
+.acct-tutors { margin-top: 12px; }
+.acct-tutors > div { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+.acct-tutors .pill { width: auto; text-decoration: none; color: inherit; padding: 8px 14px; font-size: 14px; }
+.acct-day { margin: 2px 0; font-size: 13.5px; }
+.acct-tt fieldset { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px 10px; margin: 0 0 10px; min-width: 0; }
+.acct-tt legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
+.acct-tt-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+.acct-tt-row input[type="time"], .acct-tt-row input[type="date"] { flex: 0 0 auto; width: auto; min-width: 0; }
+.acct-tt-row input:not([type="time"]):not([type="date"]) { flex: 1 1 auto; min-width: 0; }
+@media (max-width: 520px) {
+  .acct-stats { grid-template-columns: repeat(2, 1fr); }
+  .acct-tt-row input[type="date"] { max-width: 46%; }
+}

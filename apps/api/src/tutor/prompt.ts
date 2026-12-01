@@ -16,6 +16,8 @@ export interface Persona {
   accent?: string;
   /** A rigged glTF character (ARKit sliders), served from the web app, when the artist has made one. */
   model?: string;
+  /** Pack ids this tutor's manner suits best. Any tutor can still teach any subject. */
+  suits?: string[];
 }
 
 export interface CurriculumProblem {
@@ -141,6 +143,17 @@ export interface ProfileForPrompt {
   strugglingWith: string[];
   interests: string[];
   preferences: string[];
+  /** Pack ids the learner chose for themselves. */
+  subjects?: string[];
+}
+
+/** A chosen subject as words, never as an id. */
+function subjectTitle(packId: string): string | null {
+  try {
+    return loadPack(packId).title;
+  } catch {
+    return null;
+  }
 }
 
 /** The Dingba Brain, rendered for the tutor. Empty lists say nothing. */
@@ -148,6 +161,8 @@ function profileBlock(studentName: string, p: ProfileForPrompt | null): string {
   if (!p) return "";
   const lines: string[] = [];
   if (p.goals.length) lines.push(`Their goals: ${p.goals.join("; ")}.`);
+  const chosen = (p.subjects ?? []).map(subjectTitle).filter((t): t is string => Boolean(t));
+  if (chosen.length) lines.push(`Subjects they chose to work on: ${chosen.join("; ")}.`);
   if (p.strengths.length) lines.push(`Going well: ${p.strengths.join("; ")}.`);
   if (p.strugglingWith.length) lines.push(`Currently finding hard: ${p.strugglingWith.join("; ")}.`);
   if (p.interests.length) lines.push(`Interests (use these for analogies and examples): ${p.interests.join("; ")}.`);

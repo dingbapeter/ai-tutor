@@ -6,6 +6,7 @@ import {
   MockVisionProvider,
 } from "./providers/mock.js";
 import { LlamaCppChatProvider, LlamaCppVisionProvider } from "./providers/llamacpp.js";
+import { HostedChatProvider, HostedVisionProvider } from "./providers/hosted.js";
 import { WhisperSttProvider } from "./providers/whisper.js";
 import { KokoroTtsProvider } from "./providers/kokoro.js";
 import { RoutingTtsProvider } from "./providers/tts-router.js";
@@ -18,6 +19,7 @@ import { AiRequestQueue, queuedChat, queuedVision } from "./queue.js";
  * that knows which engine backs which capability.
  *
  *   AI_CHAT_PROVIDER=llamacpp  LLAMACPP_URL=http://contabo-box:8080
+ *   AI_CHAT_PROVIDER=hosted    AI_CHAT_URL=https://host/v1  AI_CHAT_MODEL=name  AI_CHAT_KEY=...
  *
  * Adding a paid provider later = one new adapter file + one case below.
  */
@@ -33,6 +35,11 @@ export function createGatewayFromEnv(env: Record<string, string | undefined> = p
     switch (name ?? "mock") {
       case "llamacpp":
         return new LlamaCppChatProvider(llamaUrl, "default", brainKey);
+      case "hosted":
+        // A model someone else hosts. All three are needed; a missing one stops the
+        // server at start, rather than failing a learner's first message.
+        if (!env.AI_CHAT_URL || !env.AI_CHAT_MODEL) throw new Error("AI_CHAT_PROVIDER=hosted needs AI_CHAT_URL and AI_CHAT_MODEL");
+        return new HostedChatProvider(env.AI_CHAT_URL, env.AI_CHAT_MODEL, env.AI_CHAT_KEY);
       case "mock":
         return new MockChatProvider();
       default:
@@ -77,6 +84,13 @@ export function createGatewayFromEnv(env: Record<string, string | undefined> = p
     switch (env.AI_VISION_PROVIDER ?? "mock") {
       case "llamacpp":
         return new LlamaCppVisionProvider(llamaUrl, "default", brainKey);
+      case "hosted": {
+        // Reads pictures with the same service as chat unless told otherwise; the model must accept images.
+        const url = env.AI_VISION_URL ?? env.AI_CHAT_URL;
+        const model = env.AI_VISION_MODEL ?? env.AI_CHAT_MODEL;
+        if (!url || !model) throw new Error("AI_VISION_PROVIDER=hosted needs AI_VISION_URL and AI_VISION_MODEL (or the AI_CHAT_ ones)");
+        return new HostedVisionProvider(url, model, env.AI_VISION_KEY ?? env.AI_CHAT_KEY);
+      }
       case "mock":
         return new MockVisionProvider();
       default:

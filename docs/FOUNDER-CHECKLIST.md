@@ -151,6 +151,59 @@ have no auth of their own; open to the internet means anyone can use your GPU.
 Add Piper as a second TTS container on 8083 to turn on Swahili, Arabic,
 Urdu, Telugu, Vietnamese and 38 more. Voices route automatically by id.
 
+### 1.4b The quick way to switch the tutor on: a hosted model
+
+Until one of 1.4 or this is done, every tutor on dingba.ai answers from a
+four-line stand-in script. Testers notice within three messages ("the AI
+teachers keep giving repetitive, programmed responses", first tester
+round, December 2026). The lesson page now says so plainly while it is
+true, and stops saying it the moment a real model is connected.
+
+If the model box in 1.4 is not ready, the tutor can run on a model that
+someone else hosts. Any service that speaks the OpenAI chat format works,
+and several offer a free allowance that is enough for a round of testers.
+Three variables on the api service, then redeploy:
+
+```bash
+AI_CHAT_PROVIDER=hosted
+AI_CHAT_URL=https://<the service's API address, ending in /v1 or similar>
+AI_CHAT_MODEL=<the model's name on that service>
+AI_CHAT_KEY=<your key from that service>
+# Optional: let the same service read timetable and homework photos.
+# The model must accept images.
+# AI_VISION_PROVIDER=hosted
+# AI_VISION_MODEL=<a model that reads pictures>
+```
+
+Check it took: `https://api.dingba.ai/health` shows `"chat":"hosted"`, and
+`https://api.dingba.ai/platform` shows `"tutorLive":true`. The notice on
+the lesson page disappears by itself.
+
+Read this before you do it, because it changes a promise:
+
+- **The privacy page says "Conversations are processed by AI models we
+  host ourselves."** With a hosted model that is no longer true. Change
+  that paragraph first, name the service, and have the lawyer in 3.1 see
+  it. Nothing in the code changes it for you.
+- **Pick a service that does not train on what it is sent**, and read its
+  terms on children's data. Free allowances often come with weaker terms
+  than paid ones. For a first round of adult testers this is a small
+  risk; for real children it is the whole question.
+- **A free allowance has a speed limit.** When it is hit the learner sees
+  "the tutor is busy, try again in a few seconds", the same message as a
+  full model box. It is fine for a handful of testers and wrong for a
+  school.
+- **The safety layer is unchanged.** Every message in and every reply out
+  is still read by the same moderation as before, whichever model
+  answers.
+- Voice stays on the stand-in until 1.4: a hosted chat model does not
+  speak or listen. Typed lessons work in full.
+- Not yet proven against a real service from here: the adapter is tested
+  against a stand-in that speaks the same wire format (streaming, the
+  key, a rate limit, a refusal). The first real message after you set
+  the variables is the real test. If the reply is an error, the api log
+  line starting `hosted chat failed:` carries the service's own reason.
+
 ### 1.5 DNS: point dingba.ai
 
 - api service → Settings → Networking → Custom Domain → `api.dingba.ai`

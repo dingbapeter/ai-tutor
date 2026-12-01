@@ -77,9 +77,13 @@ export default function Home() {
   const [packs, setPacks] = useState<Pack[]>([]);
   const [personaId, setPersonaId] = useState("");
   const [packId, setPackId] = useState("");
+  // True unless the site says its tutor is the stand-in script. A site that says nothing is taken at its word.
+  const [tutorLive, setTutorLive] = useState(true);
   const [languages, setLanguages] = useState<Language[]>([]);
   const [language, setLanguage] = useState("en");
-  useEffect(() => suggest(language), [language, suggest]);
+  useEffect(() => {
+    suggest(language);
+  }, [language, suggest]);
   const [name, setName] = useState("");
   const [parentEmail, setParentEmail] = useState("");
   const [token, setToken] = useState<string | null>(null);
@@ -217,7 +221,9 @@ export default function Home() {
 
   // Some browsers hand over a microphone and then have no recorder to put it
   // in. Find out once, and never offer a button that cannot work.
-  useEffect(() => setCanTalk(canCaptureVoice(window)), []);
+  useEffect(() => {
+    setCanTalk(canCaptureVoice(window));
+  }, []);
 
   // Anything the network swallowed last time, including before the tab was
   // closed, and a flush the moment the connection comes back.
@@ -254,7 +260,17 @@ export default function Home() {
     if (lessonParam && packParam) {
       setLessonSkillId(lessonParam);
       setPackId(packParam);
+    } else if (packParam) {
+      // A subject chosen on the account page arrives preselected, with or without a tutor.
+      setPackId(packParam);
     }
+    const personaParam = params.get("persona");
+    if (personaParam) setPersonaId(personaParam);
+    // While the tutor's replies come from the stand-in script, the lesson says so.
+    fetch(`${API}/platform`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((b) => b && setTutorLive(b.tutorLive !== false))
+      .catch(() => {});
     // A learner opened from the school portal (or a plan) arrives preselected.
     if (studentParam) setStudentId(studentParam);
     const t = localStorage.getItem("tutor_token");
@@ -262,12 +278,27 @@ export default function Home() {
       setToken(t);
       fetch(`${API}/me`, { headers: { authorization: `Bearer ${t}` } })
         .then((r) => (r.ok ? r.json() : null))
-        .then((me) => me && setFamily(me.students))
+        .then((me) => {
+          if (!me) return;
+          setFamily(me.students);
+          // An account with one learner has nobody to choose between: they are already chosen.
+          if (me.students.length === 1 && !studentParam) {
+            const only = me.students[0];
+            setStudentId(only.id);
+            setTutorNameDraft(only.tutorName ?? "");
+            setLookDraft(only.look ?? emptyLook);
+          }
+        })
         .catch(() => {});
     }
   }, []);
 
-  useEffect(() => bottom.current?.scrollIntoView({ behavior: "smooth" }), [messages]);
+  // In braces on purpose: newer browsers hand back a promise from scrollIntoView, and
+  // whatever an effect returns React later calls as its clean-up. Returned, that promise
+  // took the whole lesson down the moment a second message arrived.
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
 
   // The app bar steps aside while a session is live; the tutor gets the screen.
   useEffect(() => {
@@ -1424,6 +1455,11 @@ export default function Home() {
         </div>
       )}
 
+      {!tutorLive && (
+        <p className="notice" role="status" data-tutor-offline style={{ marginTop: 10 }}>
+          {t("Your tutor's AI is not switched on yet on this site. The replies below are samples, not real answers to what you ask.")}
+        </p>
+      )}
       <div className="chat" dir={directionFor(language)} style={{ marginTop: 10 }}>
         {messages.map((m, i) => (
           <div key={i} className={`msg ${m.role === "user" ? "user" : "tutor"}`}>

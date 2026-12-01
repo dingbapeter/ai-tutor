@@ -103,6 +103,8 @@ export interface LearnerProfile {
   strugglingWith: string[];
   interests: string[];
   preferences: string[];
+  /** Subjects the learner chose to work on, as pack ids. Only the learner sets these. */
+  subjects: string[];
 }
 
 export const EMPTY_PROFILE: LearnerProfile = {
@@ -111,6 +113,7 @@ export const EMPTY_PROFILE: LearnerProfile = {
   strugglingWith: [],
   interests: [],
   preferences: [],
+  subjects: [],
 };
 
 /** Plan ordering for the referral boost: a boost can only ever improve. */
@@ -235,6 +238,23 @@ export function mergeProfile(
   return out;
 }
 
+/**
+ * Set some of a profile's lists outright, as the learner typed them: the
+ * given lists replace what was there (so a goal can be removed), the rest
+ * are kept. Cleaned and capped exactly as merged observations are.
+ */
+export function replaceProfileLists(
+  current: LearnerProfile | null,
+  lists: Partial<LearnerProfile>,
+): LearnerProfile {
+  const out = mergeProfile(current, {});
+  for (const key of Object.keys(EMPTY_PROFILE) as Array<keyof LearnerProfile>) {
+    if (lists[key] === undefined) continue;
+    out[key] = mergeProfile(null, { [key]: lists[key] })[key];
+  }
+  return out;
+}
+
 export interface Store {
   readonly kind: string;
 
@@ -256,6 +276,8 @@ export interface Store {
   /** The Dingba Brain: structured learning profile, merged after sessions. */
   getProfile(studentId: string): Promise<LearnerProfile | null>;
   updateProfile(studentId: string, patch: Partial<LearnerProfile>): Promise<void>;
+  /** The learner's own edits: the given lists replace what was there. */
+  setProfileLists(studentId: string, lists: Partial<LearnerProfile>): Promise<LearnerProfile>;
 
   /** Uploaded timetable/curriculum, parsed. A new upload replaces the old. */
   getRoutine(studentId: string): Promise<LearnerRoutine | null>;

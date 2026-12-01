@@ -31,6 +31,7 @@ import { hashPassword, mintToken, userFromRequest, verifyPassword } from "./auth
 import { registerBilling } from "./billing.js";
 import { registerCommandCentre } from "./command/routes.js";
 import { pilotGate, registerPilots } from "./pilot/routes.js";
+import { registerLearner } from "./learner/routes.js";
 import { ControlsReader } from "./command/settings.js";
 import { createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -1123,13 +1124,15 @@ export async function buildApp({ gateway, store, env = process.env, plans, check
   });
 
   app.get("/personas", async () =>
-    loadPersonas().map(({ id, name, style, voiceId, color, accent, model }) => ({
+    loadPersonas().map(({ id, name, style, voiceId, color, accent, model, suits }) => ({
       id,
       name,
       style,
       voiceId,
       color,
       accent,
+      // Every tutor can teach every subject; these are the ones their manner suits best.
+      suits: suits ?? [],
       ...(model ? { model } : {}),
     })),
   );
@@ -2979,6 +2982,12 @@ export async function buildApp({ gateway, store, env = process.env, plans, check
       signupsPausedReason: live.signupsPaused ? live.signupsPausedReason : "",
       notice: live.notice,
       noticeLevel: live.noticeLevel,
+      // False while the tutor's replies come from the stand-in script rather than a model.
+      // The lesson page says so plainly, so nobody judges the tutor by a script.
+      tutorLive: gateway.chat.name !== "mock",
+      // A timetable or homework photo can only be read where a real model reads pictures
+      // and another turns the reading into a week.
+      photoReading: gateway.vision.name !== "mock" && gateway.planner.name !== "mock",
     };
   });
 
@@ -2987,6 +2996,22 @@ export async function buildApp({ gateway, store, env = process.env, plans, check
 
   // ---- Command Centre (Sprint 15) ----
   await registerPilots(app, { store, userFromRequest: (req) => userFromRequest(req, store), verify: checkAnswer ?? verifyAnswer });
+  await registerLearner(app, {
+    store,
+    userFromRequest: (req) => userFromRequest(req, store),
+    flagged: async (text, studentId) => {
+      const verdict = await gateway.moderation.moderate(text, "student");
+      if (!verdict.flagged) return false;
+      await store.recordIncident({
+        studentId,
+        direction: "student",
+        categories: verdict.categories,
+        severity: verdict.severity === "danger" ? "danger" : "concern",
+        excerpt: text.slice(0, 300),
+      });
+      return true;
+    },
+  });
   await registerCommandCentre(app, store, env, (req) => userFromRequest(req, store), controls, metrics, gateway.queue ?? null);
 
   return app;

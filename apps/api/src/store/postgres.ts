@@ -3,6 +3,7 @@ import { and, desc, eq, gte, inArray, isNotNull, isNull, or, sql } from "drizzle
 import {
   betterPlan,
   mergeProfile,
+  replaceProfileLists,
   mintReferralCode,
   scheduleAttempt,
   type AccountExport,
@@ -194,6 +195,19 @@ export class PostgresStore implements Store {
         target: schema.learnerProfiles.studentId,
         set: { profile: merged, updatedAt: new Date() },
       });
+  }
+
+  async setProfileLists(studentId: string, lists: Partial<LearnerProfile>): Promise<LearnerProfile> {
+    const next = replaceProfileLists(await this.getProfile(studentId), lists);
+    const row = { ...next } as Record<string, string[]>;
+    await this.db
+      .insert(schema.learnerProfiles)
+      .values({ studentId, profile: row, updatedAt: new Date() })
+      .onConflictDoUpdate({
+        target: schema.learnerProfiles.studentId,
+        set: { profile: row, updatedAt: new Date() },
+      });
+    return next;
   }
 
   async getCareContact(studentId: string): Promise<CareContact | null> {
