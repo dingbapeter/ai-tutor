@@ -162,13 +162,14 @@ true, and stops saying it the moment a real model is connected.
 If the model box in 1.4 is not ready, the tutor can run on a model that
 someone else hosts. Any service that speaks the OpenAI chat format works,
 and several offer a free allowance that is enough for a round of testers.
-Three variables on the api service, then redeploy:
+Four variables on the api service, then redeploy:
 
 ```bash
 AI_CHAT_PROVIDER=hosted
 AI_CHAT_URL=https://<the service's API address, ending in /v1 or similar>
 AI_CHAT_MODEL=<the model's name on that service>
 AI_CHAT_KEY=<your key from that service>
+AI_CHAT_SERVICE_NAME=<the service's name, as families should read it on the privacy page>
 # Optional: let the same service read timetable and homework photos.
 # The model must accept images.
 # AI_VISION_PROVIDER=hosted
@@ -181,10 +182,11 @@ the lesson page disappears by itself.
 
 Read this before you do it, because it changes a promise:
 
-- **The privacy page says "Conversations are processed by AI models we
-  host ourselves."** With a hosted model that is no longer true. Change
-  that paragraph first, name the service, and have the lawyer in 3.1 see
-  it. Nothing in the code changes it for you.
+- **The privacy page follows by itself.** Its AI paragraph is chosen by
+  what the server reports: off, our own models, or the hosted service by
+  name. The server refuses to start a hosted tutor without
+  `AI_CHAT_SERVICE_NAME`, so families are always told who their words go
+  to. The wording of that paragraph still needs the lawyer in 3.1.
 - **Pick a service that does not train on what it is sent**, and read its
   terms on children's data. Free allowances often come with weaker terms
   than paid ones. For a first round of adult testers this is a small

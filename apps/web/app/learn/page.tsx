@@ -9,6 +9,7 @@ import { canAfford3d, type ConnectionHint } from "./avatar/afford";
 // The 3D engine is heavy and only needed when a tutor has a rigged model,
 // so it arrives on demand and never on the server.
 const Avatar3D = dynamic(() => import("./avatar/Avatar3D"), { ssr: false });
+const FilmTutor = dynamic(() => import("./avatar/FilmTutor"), { ssr: false });
 // The face reader is heavy too, and only for learners allowed to use it.
 const FaceSense = dynamic(() => import("./face/FaceSense"), { ssr: false });
 import { canSeeFace } from "./face/FaceSense";
@@ -46,6 +47,10 @@ interface Persona {
   accent?: string;
   /** A rigged 3D character, when the artist has made one for this tutor. */
   model?: string;
+  /** A filmed face (a real person, filmed once), shown in preference to a 3D character. */
+  film?: string;
+  /** A real picture of the tutor, for the list. */
+  portrait?: string;
 }
 interface Pack {
   id: string;
@@ -185,6 +190,8 @@ export default function Home() {
   const pendingSegment = useRef<{ blob: Blob; voice: string | null } | null>(null);
 
   const persona = personas.find((p) => p.id === personaId);
+  // A filmed face is tried first; if its files fail, the 3D character or the drawn face takes over.
+  const filmShown = Boolean(persona?.film && avatarFallback !== persona.film);
   const bondInfo = bondStage(bondSessions);
   const bond = bondInfo.stage;
   const maturity = maturityFromDays(bondDays);
@@ -1109,7 +1116,12 @@ export default function Home() {
             {personas.map((p) => (
               <button key={p.id} onClick={() => setPersonaId(p.id)}
                 className={`pill${personaId === p.id ? " on" : ""}`}>
-                <Face personaId={p.id} color={p.color} accent={p.accent} speaking={false} live={false} size={40} />
+                {p.portrait ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.portrait} alt="" width={40} height={40} loading="lazy" style={{ borderRadius: "50%", objectFit: "cover", flex: "0 0 40px" }} />
+                ) : (
+                  <Face personaId={p.id} color={p.color} accent={p.accent} speaking={false} live={false} size={40} />
+                )}
                 <span><b>{p.name}</b><br /><small>{p.style}</small></span>
               </button>
             ))}
@@ -1261,7 +1273,21 @@ export default function Home() {
       <div className="session-head">
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <span className={`avatar-live${convo === "hearing" ? " avatar-hearing" : ""}`}>
-            {persona?.model && afford3d && avatarFallback !== persona.model && (
+            {persona?.film && avatarFallback !== persona.film && (
+              <span className={avatarReady === persona.film ? undefined : "avatar-wait"}>
+                <FilmTutor
+                  faceUrl={persona.film}
+                  color={persona.color}
+                  speaking={speaking}
+                  getLevel={getMouthLevelOrNull}
+                  getSpeech={getSpeech}
+                  onFallback={() => setAvatarFallback(persona.film ?? null)}
+                  onReady={() => setAvatarReady(persona.film ?? null)}
+                  size={96}
+                />
+              </span>
+            )}
+            {persona?.model && !filmShown && afford3d && avatarFallback !== persona.model && (
               <span className={avatarReady === persona.model ? undefined : "avatar-wait"}>
                 <Avatar3D
                   modelUrl={persona.model}
@@ -1279,7 +1305,7 @@ export default function Home() {
                 />
               </span>
             )}
-            {!(persona?.model && afford3d && avatarFallback !== persona.model && avatarReady === persona.model) && (
+            {!(filmShown && avatarReady === persona?.film) && !(persona?.model && !filmShown && afford3d && avatarFallback !== persona.model && avatarReady === persona.model) && (
             <Face
               personaId={persona?.id}
               color={persona?.color}

@@ -1,5 +1,10 @@
 # The 3D tutors
 
+> The standard for a tutor's face is now a real person, filmed once: see
+> `docs/REAL-TUTORS.md`. A tutor with a filmed face shows it in preference
+> to anything on this page. The 3D route below remains for tutors with no
+> footage, and the drawn face remains the fallback for both.
+
 A beginner's walkthrough for the artists, from a bare computer to a
 finished tutor, is docs/CHARACTERS-STEP-BY-STEP.md. This file is the
 engineering reference behind it.

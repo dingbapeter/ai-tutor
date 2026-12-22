@@ -1,3 +1,5 @@
+import AiProcessing from "./AiProcessing";
+
 export default function Privacy() {
   return (
     <main className="shell wide" style={{ lineHeight: 1.6 }}>
@@ -42,10 +44,10 @@ export default function Privacy() {
         serious concerns are notified to the guardian.
       </p>
       <h3>AI processing</h3>
+      <AiProcessing />
       <p>
-        Conversations are processed by AI models we host ourselves. Where a third-party AI service is
-        used for safety classification, only the text needed for that check is sent, and it is credited
-        on our <a href="/credits">credits page</a>.
+        Where a third-party AI service is used for safety classification, only the text needed for
+        that check is sent, and it is credited on our <a href="/credits">credits page</a>.
       </p>
       <h3>Your rights</h3>
       <p>

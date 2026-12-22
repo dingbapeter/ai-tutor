@@ -39,6 +39,10 @@ export function createGatewayFromEnv(env: Record<string, string | undefined> = p
         // A model someone else hosts. All three are needed; a missing one stops the
         // server at start, rather than failing a learner's first message.
         if (!env.AI_CHAT_URL || !env.AI_CHAT_MODEL) throw new Error("AI_CHAT_PROVIDER=hosted needs AI_CHAT_URL and AI_CHAT_MODEL");
+        // Families are told on the privacy page which company their words are sent to. No name, no hosted tutor.
+        if (!env.AI_CHAT_SERVICE_NAME?.trim()) {
+          throw new Error("AI_CHAT_PROVIDER=hosted needs AI_CHAT_SERVICE_NAME: the service's name as families should read it on the privacy page");
+        }
         return new HostedChatProvider(env.AI_CHAT_URL, env.AI_CHAT_MODEL, env.AI_CHAT_KEY);
       case "mock":
         return new MockChatProvider();

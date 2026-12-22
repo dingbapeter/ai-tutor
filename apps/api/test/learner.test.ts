@@ -381,6 +381,19 @@ describe("what the site says about itself", () => {
     expect((await real.inject({ url: "/platform" })).json().tutorLive).toBe(true);
   });
 
+  it("says where a learner's words go, so the privacy page can state it as it is", async () => {
+    const off = await buildApp({ gateway: gateway(), store: new MemoryStore(), env: { NODE_ENV: "test" } });
+    expect((await off.inject({ url: "/platform" })).json().ai).toEqual({ tutor: "off" });
+    const hosted = await buildApp({
+      gateway: gateway(new HostedChatProvider("https://models.example/v1", "m", "k") as never),
+      store: new MemoryStore(),
+      env: { NODE_ENV: "test", AI_CHAT_SERVICE_NAME: "Example Models" },
+    });
+    expect((await hosted.inject({ url: "/platform" })).json().ai).toEqual({ tutor: "hosted", service: "Example Models" });
+    const own = await buildApp({ gateway: gateway({ name: "llamacpp+queue", chat: async function* () {} } as never), store: new MemoryStore(), env: { NODE_ENV: "test" } });
+    expect((await own.inject({ url: "/platform" })).json().ai).toEqual({ tutor: "own" });
+  });
+
   it("every tutor says which subjects suit it, and every subject has at least two tutors", async () => {
     const { app } = await family();
     const personas = (await app.inject({ url: "/personas" })).json() as Array<{ id: string; suits: string[] }>;

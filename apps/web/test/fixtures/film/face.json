@@ -1,0 +1,47 @@
+{
+  "v": 1,
+  "size": 480,
+  "fps": 25,
+  "idle": {
+    "file": "idle.mp4",
+    "alt": "idle.webm",
+    "frames": 104,
+    "blinks": [
+      54
+    ]
+  },
+  "mouth": {
+    "file": "mouth.jpg",
+    "rect": [
+      153,
+      240,
+      171,
+      122
+    ],
+    "cols": 5,
+    "cell": [
+      171,
+      122
+    ],
+    "shapes": {
+      "PP": 0,
+      "FF": 1,
+      "TH": 2,
+      "DD": 3,
+      "kk": 4,
+      "CH": 5,
+      "SS": 6,
+      "nn": 7,
+      "RR": 8,
+      "aa": 9,
+      "E": 10,
+      "ih": 11,
+      "oh": 12,
+      "ou": 13
+    }
+  },
+  "portrait": "portrait.jpg",
+  "notes": [
+    "no good example of the mouth shape \"ou\" was found (the nearest is 0.39 away); the script's words, said slowly, give one of each"
+  ]
+}

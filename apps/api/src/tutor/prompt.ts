@@ -18,6 +18,10 @@ export interface Persona {
   model?: string;
   /** Pack ids this tutor's manner suits best. Any tutor can still teach any subject. */
   suits?: string[];
+  /** A filmed face: the face file the clip tool wrote, served from the web app. Shown in preference to a 3D model. */
+  film?: string;
+  /** A real picture of the tutor for the tutor list, when there is one. */
+  portrait?: string;
 }
 
 export interface CurriculumProblem {

@@ -1124,7 +1124,7 @@ export async function buildApp({ gateway, store, env = process.env, plans, check
   });
 
   app.get("/personas", async () =>
-    loadPersonas().map(({ id, name, style, voiceId, color, accent, model, suits }) => ({
+    loadPersonas().map(({ id, name, style, voiceId, color, accent, model, suits, film, portrait }) => ({
       id,
       name,
       style,
@@ -1134,6 +1134,8 @@ export async function buildApp({ gateway, store, env = process.env, plans, check
       // Every tutor can teach every subject; these are the ones their manner suits best.
       suits: suits ?? [],
       ...(model ? { model } : {}),
+      ...(film ? { film } : {}),
+      ...(portrait ? { portrait } : {}),
     })),
   );
 
@@ -2985,6 +2987,14 @@ export async function buildApp({ gateway, store, env = process.env, plans, check
       // False while the tutor's replies come from the stand-in script rather than a model.
       // The lesson page says so plainly, so nobody judges the tutor by a script.
       tutorLive: gateway.chat.name !== "mock",
+      // Where a learner's words go to be answered, for the privacy page to state as it is:
+      // nowhere yet, our own model server, or a service another company runs (and which one).
+      ai:
+        gateway.chat.name === "mock"
+          ? { tutor: "off" }
+          : gateway.chat.name.startsWith("hosted")
+            ? { tutor: "hosted", service: env.AI_CHAT_SERVICE_NAME ?? "" }
+            : { tutor: "own" },
       // A timetable or homework photo can only be read where a real model reads pictures
       // and another turns the reading into a week.
       photoReading: gateway.vision.name !== "mock" && gateway.planner.name !== "mock",

@@ -161,6 +161,7 @@ describe("a hosted model", () => {
       AI_CHAT_URL: `${base}/openai/v1/`,
       AI_CHAT_MODEL: "small-model",
       AI_CHAT_KEY: "free-tier-key",
+      AI_CHAT_SERVICE_NAME: "Example Models",
       BRAIN_KEY: "box-key",
     });
     expect(gw.chat.name).toBe("hosted");
@@ -189,6 +190,7 @@ describe("a hosted model", () => {
       AI_CHAT_MODEL: "small-model",
       AI_VISION_MODEL: "sees-pictures",
       AI_CHAT_KEY: "k",
+      AI_CHAT_SERVICE_NAME: "Example Models",
     });
     expect(await gw.vision.see(new Uint8Array([1, 2, 3]), "image/png", "read this timetable")).toBe("Monday: Maths 8:00");
     expect(hosted.model).toBe("sees-pictures");
@@ -197,6 +199,9 @@ describe("a hosted model", () => {
   it("refuses to start half-configured, or with a key sent over plain http", () => {
     expect(() => createGatewayFromEnv({ AI_CHAT_PROVIDER: "hosted", AI_CHAT_URL: "https://x.example/v1" })).toThrow(/AI_CHAT_URL and AI_CHAT_MODEL/);
     expect(() => createGatewayFromEnv({ AI_CHAT_PROVIDER: "hosted", AI_CHAT_MODEL: "m" })).toThrow(/AI_CHAT_URL and AI_CHAT_MODEL/);
+    // The service must be named, because the privacy page tells families who it is.
+    expect(() => createGatewayFromEnv({ AI_CHAT_PROVIDER: "hosted", AI_CHAT_URL: "https://x.example/v1", AI_CHAT_MODEL: "m" })).toThrow(/AI_CHAT_SERVICE_NAME/);
+    expect(() => createGatewayFromEnv({ AI_CHAT_PROVIDER: "hosted", AI_CHAT_URL: "https://x.example/v1", AI_CHAT_MODEL: "m", AI_CHAT_SERVICE_NAME: "  " })).toThrow(/AI_CHAT_SERVICE_NAME/);
     expect(() => new HostedChatProvider("http://models.example/v1", "m", "k")).toThrow(/https/);
     expect(() => new HostedChatProvider("not a url", "m")).toThrow(/not a URL/);
   });
